@@ -1,6 +1,10 @@
 import streamlit as st
 from backend import chatbot
 from langchain_core.messages import HumanMessage, AIMessage
+import uuid
+
+def generate_thread_id():
+    return str(uuid.uuid4())
 
 st.set_page_config(
     page_title="Local LLM Chatbot",
@@ -10,10 +14,16 @@ st.set_page_config(
 st.title("Local LLM Chatbot")
 st.markdown("Chat with a locally running large language model.")
 
-CONFIG = {'configurable': {'thread_id': 'thread-1'}}
-
 if 'message_history' not in st.session_state:
     st.session_state['message_history'] = []
+
+if 'thread_id' not in st.session_state:
+    st.session_state['thread_id'] = generate_thread_id()
+
+if 'chat_threads' not in st.session_state:
+    st.session_state['chat_threads'] = []
+
+CONFIG = {'configurable': {'thread_id': st.session_state['thread_id']}}
 
 for message in st.session_state['message_history']:
     with st.chat_message(message['role']):

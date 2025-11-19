@@ -40,14 +40,14 @@ graph.add_edge("chat_node", END)
 
 chatbot = graph.compile(checkpointer=checkpointer)
 
-initial_state = {
-    "messages": [
-        SystemMessage(content="You are a helpful assistant."),
-        HumanMessage(content="Hello! What's the weather like today?")
-    ]
-}
+# initial_state = {
+#     "messages": [
+#         SystemMessage(content="You are a helpful assistant."),
+#         HumanMessage(content="Hello! What's the weather like today?")
+#     ]
+# }
 
-result_state = chatbot.invoke(initial_state)
-model_response = result_state['messages'][-1].content.split('<start_of_turn>model')[-1]
+# result_state = chatbot.invoke(initial_state)
+# model_response = result_state['messages'][-1].content.split('<start_of_turn>model')[-1]
 
-print("Model response:", model_response)
+# print("Model response:", model_response)

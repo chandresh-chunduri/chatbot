@@ -1,5 +1,6 @@
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
+from langgraph.checkpoint.memory import InMemorySaver
 from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, AIMessage
 from langchain_huggingface import ChatHuggingFace, HuggingFacePipeline
 from typing import TypedDict, Annotated
@@ -30,12 +31,14 @@ def chat_node(state: ChatState):
     response = llm.invoke(messages)
     return {"messages": [response]}
 
+checkpointer = InMemorySaver()
+
 graph = StateGraph(ChatState)
 graph.add_node("chat_node", chat_node)
 graph.add_edge(START, "chat_node")
 graph.add_edge("chat_node", END)
 
-chatbot = graph.compile()
+chatbot = graph.compile(checkpointer=checkpointer)
 
 initial_state = {
     "messages": [

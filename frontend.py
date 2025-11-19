@@ -6,6 +6,36 @@ import uuid
 def generate_thread_id():
     return str(uuid.uuid4())
 
+def add_thread(thread_id):
+    if thread_id not in st.session_state['chat_threads']:
+        st.session_state['chat_threads'].append(thread_id)
+
+def load_conversation(thread_id):
+    try:
+        state = chatbot.get_state(config={'configurable': {'thread_id': thread_id}})
+        messages = state.values.get('messages', [])
+        
+        temp_messages = []
+        for msg in messages:
+            if isinstance(msg, HumanMessage):
+                role = 'user'
+            elif isinstance(msg, AIMessage):
+                role = 'assistant'
+            else:
+                continue
+            temp_messages.append({'role': role, 'content': msg.content})
+        
+        return temp_messages
+    except Exception as e:
+        st.error(f"Error loading conversation: {e}")
+        return []
+
+def reset_chat():
+    thread_id = generate_thread_id()
+    st.session_state['thread_id'] = thread_id
+    add_thread(thread_id)
+    st.session_state['message_history'] = []
+
 st.set_page_config(
     page_title="Local LLM Chatbot",
     layout="centered"
@@ -22,6 +52,8 @@ if 'thread_id' not in st.session_state:
 
 if 'chat_threads' not in st.session_state:
     st.session_state['chat_threads'] = []
+
+add_thread(st.session_state['thread_id'])
 
 CONFIG = {'configurable': {'thread_id': st.session_state['thread_id']}}
 

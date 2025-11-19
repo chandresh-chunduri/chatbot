@@ -1,0 +1,8 @@
+langgraph 
+langchain_huggingface
+langgraph-checkpoint-sqlite
+transformers
+torch
+dotenv
+streamlit
+sqlite3

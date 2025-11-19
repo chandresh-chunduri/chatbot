@@ -36,14 +36,6 @@ def reset_chat():
     add_thread(thread_id)
     st.session_state['message_history'] = []
 
-st.set_page_config(
-    page_title="Local LLM Chatbot",
-    layout="centered"
-)
-
-st.title("Local LLM Chatbot")
-st.markdown("Chat with a locally running large language model.")
-
 if 'message_history' not in st.session_state:
     st.session_state['message_history'] = []
 
@@ -56,6 +48,24 @@ if 'chat_threads' not in st.session_state:
 add_thread(st.session_state['thread_id'])
 
 CONFIG = {'configurable': {'thread_id': st.session_state['thread_id']}}
+
+st.sidebar.title('Local LLM Chatbot')
+
+if st.sidebar.button('New Chat'):
+    reset_chat()
+
+st.sidebar.header('My Conversations')
+
+for thread_id in st.session_state['chat_threads'][::-1]:
+    if st.sidebar.button(str(thread_id)):
+        st.session_state['thread_id'] = thread_id
+        st.session_state['message_history'] = load_conversation(thread_id)
+
+st.set_page_config(
+    page_title="Local LLM Chatbot",
+    layout="wide",
+    initial_sidebar_state="expanded" 
+)
 
 for message in st.session_state['message_history']:
     with st.chat_message(message['role']):
